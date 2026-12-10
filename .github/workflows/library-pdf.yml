@@ -53,11 +53,17 @@ jobs:
         run: |
           set -e
           pdfinfo library/checklist.pdf | grep -E "^(Pages|File size)"
+          echo "الخطوط المدمجة في الـ PDF:"
+          pdffonts library/checklist.pdf | head -8
           PAGES=$(pdfinfo library/checklist.pdf | awk '/^Pages:/ {print $2}')
           pdftotext library/checklist.pdf "$RUNNER_TEMP/checklist.txt"
           echo "عدد الصفحات: $PAGES"
           if [ "$PAGES" -lt 12 ]; then
             echo "الـ PDF أقل من ١٢ صفحة — ده مش الملف المتوقع."
+            exit 1
+          fi
+          if ! pdffonts library/checklist.pdf | grep -qiE "naskh|kufi|amiri|arabic"; then
+            echo "مفيش خط عربي مدمج في الـ PDF — الرندر غالباً فيه مربعات."
             exit 1
           fi
           for phrase in "قائمة الفحص" "حركة على نص عربي" "النسخة القصيرة"; do
