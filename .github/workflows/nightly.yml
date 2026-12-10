@@ -1,0 +1,66 @@
+name: الفحص الليلي
+
+# بيشتغل لوحده كل يوم ٢٣:٣٠ بتوقيت القاهرة (٢١:٣٠ UTC).
+# بيعمل فحص حقيقي لتغطية الحروف (check_glyphs.py) وبيسجّل نتيجته في الريبو.
+# مش بيرندر، مش بينشر، ومش بيلمس أي ملف محتوى.
+
+on:
+  schedule:
+    - cron: "30 21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    steps:
+      - name: تنزيل الريبو
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: بايثون
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: تثبيت التبعيات
+        run: pip install -r requirements.txt
+
+      - name: فحص تغطية الحروف
+        id: glyphs
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 check_glyphs.py 2>&1 | tee "$RUNNER_TEMP/glyphs.log"
+
+      - name: تسجيل نتيجة الفحص
+        env:
+          GLYPHS_RESULT: ${{ steps.glyphs.outcome }}
+          GLYPHS_LOG: ${{ runner.temp }}/glyphs.log
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 scripts/nightly_report.py
+
+      - name: حفظ السجل في الريبو
+        run: |
+          git config user.name "zad-nightly"
+          git config user.email "nightly@users.noreply.github.com"
+          git add log
+          if git diff --cached --quiet; then
+            echo "مفيش تغيير في السجل"
+          else
+            git commit -m "فحص ليلي: $(TZ=Africa/Cairo date +%F)"
+            git push
+          fi
+
+      - name: فشل الفحص
+        if: steps.glyphs.outcome == 'failure'
+        run: |
+          echo "فحص الحروف فشل — الرندر متوقف لحد ما يتصلح."
+          exit 1
