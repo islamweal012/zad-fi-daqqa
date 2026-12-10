@@ -1,0 +1,81 @@
+name: توليد PDF المكتبة
+
+# بيشتغل لوحده لما يتعدل الشيك ليست أو سجل الأخطاء أو سكربت التوليد.
+# بيولّد library/checklist.pdf من library/checklist.md و library/errors.md
+# وبيكوميته بـ GITHUB_TOKEN، عشان الـ PDF يفضل مطابق للشيك ليست على طول.
+# مش بيرندر فيديو، ومش بيلمس أي ملف محتوى.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "library/checklist.md"
+      - "library/errors.md"
+      - "scripts/build-library-pdf.py"
+      - ".github/workflows/library-pdf.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: library-pdf
+  cancel-in-progress: false
+
+jobs:
+  build-pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - name: تنزيل الريبو
+        uses: actions/checkout@v4
+
+      - name: بايثون
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: أدوات الـ PDF والخطوط العربية
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends poppler-utils fonts-noto-core fonts-noto-ui-core fonts-hosny-amiri
+          echo "خطوط عربية متاحة: $(fc-list :lang=ar | wc -l)"
+          fc-list :lang=ar | head -5
+          if [ "$(fc-list :lang=ar | wc -l)" -eq 0 ]; then
+            echo "مفيش أي خط عربي على الماكينة — الرندر هيكسر، فوقفت."
+            exit 1
+          fi
+          google-chrome --version || google-chrome-stable --version || chromium --version
+
+      - name: توليد الـ PDF
+        run: python3 scripts/build-library-pdf.py
+
+      - name: التحقق من الـ PDF
+        run: |
+          set -e
+          pdfinfo library/checklist.pdf | grep -E "^(Pages|File size)"
+          PAGES=$(pdfinfo library/checklist.pdf | awk '/^Pages:/ {print $2}')
+          pdftotext library/checklist.pdf "$RUNNER_TEMP/checklist.txt"
+          echo "عدد الصفحات: $PAGES"
+          if [ "$PAGES" -lt 12 ]; then
+            echo "الـ PDF أقل من ١٢ صفحة — ده مش الملف المتوقع."
+            exit 1
+          fi
+          for phrase in "قائمة الفحص" "حركة على نص عربي" "النسخة القصيرة"; do
+            if ! grep -q "$phrase" "$RUNNER_TEMP/checklist.txt"; then
+              echo "ناقص في الـ PDF: $phrase"
+              exit 1
+            fi
+            echo "موجود: $phrase"
+          done
+
+      - name: كوميت الـ PDF
+        run: |
+          git config user.name "zad-library"
+          git config user.email "library@users.noreply.github.com"
+          git add library/checklist.pdf
+          if git diff --cached --quiet; then
+            echo "الـ PDF مطابق للموجود — مفيش كوميت"
+          else
+            git commit -m "مكتبة القناة: تحديث PDF المكتبة من الشيك ليست"
+            git push
+          fi
