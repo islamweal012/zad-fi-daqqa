@@ -52,6 +52,7 @@ code { font-family: "DejaVu Sans Mono", monospace; font-size: 10.5pt; background
        padding: 0 1mm; border-radius: 1mm; direction: ltr; unicode-bidi: embed; }
 hr { border: none; border-top: 0.3mm solid #d8d2c2; margin: 6mm 0; }
 .meta { color: #6b7772; font-size: 10pt; }
+.keep { page-break-inside: avoid; break-inside: avoid; }
 """
 
 
@@ -116,7 +117,23 @@ def md_to_html(md):
             else:
                 para.append(stripped)
     flush_para(); close_list()
-    return "\n".join(out)
+    return wrap_headings(out)
+
+
+def wrap_headings(blocks):
+    res = []
+    i = 0
+    while i < len(blocks):
+        b = blocks[i]
+        if (b.startswith("<h2>") or b.startswith("<h3>")) and i + 1 < len(blocks):
+            nxt = blocks[i + 1]
+            if nxt.startswith('<div class="it">') or nxt.startswith("<ul>"):
+                res.append('<div class="keep">%s%s</div>' % (b, nxt))
+                i += 2
+                continue
+        res.append(b)
+        i += 1
+    return "\n".join(res)
 
 
 def build_html():
