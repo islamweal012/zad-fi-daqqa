@@ -85,18 +85,3 @@ jobs:
             git commit -m "مكتبة القناة: تحديث PDF المكتبة من الشيك ليست"
             git push
           fi
-
-      - name: فحص بصري مؤقت
-        run: |
-          set -e
-          pdftoppm -f 1 -l 1 -r 90 -png library/checklist.pdf "$RUNNER_TEMP/p1"
-          pdftoppm -f 3 -l 3 -r 90 -png library/checklist.pdf "$RUNNER_TEMP/p3"
-          mkdir -p .tmp-visual
-          base64 -w0 "$RUNNER_TEMP"/p1*.png > .tmp-visual/page1.b64.txt
-          base64 -w0 "$RUNNER_TEMP"/p3*.png > .tmp-visual/page3.b64.txt
-          ls -la .tmp-visual
-          git config user.name "zad-library"
-          git config user.email "library@users.noreply.github.com"
-          git add .tmp-visual
-          git commit -m "فحص بصري مؤقت: صفحة الغلاف وصفحة ٣ كصور"
-          git push
