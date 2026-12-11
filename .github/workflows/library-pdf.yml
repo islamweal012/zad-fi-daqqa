@@ -83,5 +83,14 @@ jobs:
             echo "الـ PDF مطابق للموجود — مفيش كوميت"
           else
             git commit -m "مكتبة القناة: تحديث PDF المكتبة من الشيك ليست"
-            git push
+            for i in 1 2 3; do
+              if git pull --rebase --autostash origin main && git push; then
+                echo "تم رفع الـ PDF"
+                exit 0
+              fi
+              echo "محاولة الرفع $i فشلت — بنعيد بعد ٥ ثواني"
+              sleep 5
+            done
+            echo "فشل رفع الـ PDF بعد ٣ محاولات"
+            exit 1
           fi
