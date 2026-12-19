@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""يبني library/checklist.pdf من library/checklist.md و library/errors.md.
+"""يبني library/checklist.pdf من library/checklist.md + أجزاء البوابة checklist-0N-*.md + library/errors.md.
 
 الاستخدام:
     python3 scripts/build-library-pdf.py
@@ -19,7 +19,13 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 LIB = os.path.join(REPO, "library")
-SOURCES = ["checklist.md", "errors.md"]
+# البوابة اتقسمت على Library/checklist-0N-*.md (قرار ٢٤٣) — الـ PDF لازم يضمها كلها،
+# وإلا بنود كتير بتغيب عن الملف المطبوع (حادثة run 307–309: «حركة على نص عربي» ناقصة).
+_PARTS = sorted(
+    f for f in os.listdir(LIB)
+    if f.startswith("checklist-") and f.endswith(".md") and f != "checklist-history.md"
+)
+SOURCES = ["checklist.md"] + _PARTS + ["errors.md"]
 OUT_PDF = os.path.join(LIB, "checklist.pdf")
 
 CSS = """
@@ -145,7 +151,7 @@ def build_html():
     parts.append('<div class="rule"></div>')
     parts.append("<p>بوابة الشيك ليست الإلزامية وسجل الأخطاء</p>")
     parts.append("<p>بند واحد فاشل = الفيديو مايطلعش</p>")
-    parts.append('<p class="src">اتولد آليًا من library/checklist.md و library/errors.md<br>'
+    parts.append('<p class="src">اتولد آليًا من library/checklist.md + أجزاء البوابة checklist-0N-*.md + library/errors.md<br>'
                  "بسكربت scripts/build-library-pdf.py</p>")
     parts.append("</div>")
     for name in SOURCES:
