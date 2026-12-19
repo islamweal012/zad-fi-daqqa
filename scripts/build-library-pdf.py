@@ -191,7 +191,10 @@ def build_html():
     # بوابة: البنود اللي في المصدر لازم تساوي اللي دخلت الـPDF — وإلا الـrun يقع
     repo_n = count_repo_items()
     pdf_n = count_html_items(html)
-    print("بنود في الريبو: %d · بنود في الـPDF: %d · الفرق: %d" % (repo_n, pdf_n, repo_n - pdf_n))
+    line = "بنود في الريبو: %d · بنود في الـPDF: %d · الفرق: %d" % (repo_n, pdf_n, repo_n - pdf_n)
+    print(line)
+    # يظهر كـ annotation في GitHub Actions — دليل مقروء من غير فتح اللوج
+    print("::notice title=عدد بنود البوابة::%s" % line)
     if repo_n != pdf_n:
         sys.exit("فشل: عدد البنود في الـPDF (%d) مش مطابق للريبو (%d) — الـPDF ناقص بنود." % (pdf_n, repo_n))
     return html
