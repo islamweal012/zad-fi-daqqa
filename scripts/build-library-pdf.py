@@ -142,6 +142,29 @@ def wrap_headings(blocks):
     return "\n".join(res)
 
 
+def count_repo_items():
+    """عدد البنود المرقّمة في الريبو كله — من كل ملفات البوابة على القرص،
+    مش من SOURCES (عشان لو جزء سقط من البناء، الفرق يبان)."""
+    files = sorted(
+        f for f in os.listdir(LIB)
+        if f.startswith("checklist") and f.endswith(".md") and f != "checklist-history.md"
+    )
+    if os.path.exists(os.path.join(LIB, "errors.md")):
+        files.append("errors.md")
+    total = 0
+    for f in files:
+        with open(os.path.join(LIB, f), encoding="utf-8") as fh:
+            for line in fh:
+                if re.match(r"^\s*\d{1,3}\.\s+\S", line):
+                    total += 1
+    return total
+
+
+def count_html_items(html):
+    """عدد البنود اللي دخلت الـHTML اللي هيتطبع فعلًا."""
+    return html.count('<div class="it">')
+
+
 def build_html():
     parts = []
     parts.append('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">')
@@ -164,7 +187,14 @@ def build_html():
         if name != SOURCES[-1]:
             parts.append('<hr style="page-break-after: always; border: none;">')
     parts.append("</body></html>")
-    return "\n".join(parts)
+    html = "\n".join(parts)
+    # بوابة: البنود اللي في المصدر لازم تساوي اللي دخلت الـPDF — وإلا الـrun يقع
+    repo_n = count_repo_items()
+    pdf_n = count_html_items(html)
+    print("بنود في الريبو: %d · بنود في الـPDF: %d · الفرق: %d" % (repo_n, pdf_n, repo_n - pdf_n))
+    if repo_n != pdf_n:
+        sys.exit("فشل: عدد البنود في الـPDF (%d) مش مطابق للريبو (%d) — الـPDF ناقص بنود." % (pdf_n, repo_n))
+    return html
 
 
 def find_chrome():
