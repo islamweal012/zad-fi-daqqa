@@ -1,0 +1,36 @@
+name: حارس الـWorkflows
+
+# بيفحص كل ملفات .github/workflows عند أي تعديل عليها أو على سكربت الفحص.
+# بيرفض (exit 1) لو فيه: pull_request_target · طباعة/كتابة secrets · workflow
+# بيستخدم توكنات يوتيوب (YT_*) ومشغّلاته مش dispatch/schedule بس · أو فيه صلاحية write.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/**"
+      - "scripts/check-workflows.py"
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+      - "scripts/check-workflows.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: تنزيل الريبو
+        uses: actions/checkout@v4
+
+      - name: بايثون
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: فحص الـworkflows
+        run: python3 scripts/check-workflows.py
