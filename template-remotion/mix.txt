@@ -1,0 +1,12 @@
+[1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=1.0,asplit=2[voxm][voxs];
+[6:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=-34dB,aloop=loop=-1:size=480000,atrim=0:10,asetpts=N/SR/TB,volume=enable='between(t,4.65,5.00)':volume=0[amb0];
+[amb0][voxs]sidechaincompress=threshold=0.03:ratio=6:attack=5:release=250[amb];
+[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=-21dB,adelay=0|0[w0];
+[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=-21dB,adelay=2750|2750[w1];
+[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=-21dB,adelay=4920|4920[w2];
+[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=-21dB,adelay=6920|6920[w3];
+[3:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=-21dB,adelay=5000|5000[sw];
+[4:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=-20dB,adelay=8600|8600[ck];
+[5:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=-14dB,adelay=8700|8700[bl];
+[voxm][amb][w0][w1][w2][w3][sw][ck][bl]amix=inputs=9:normalize=0:duration=longest[mix];
+[mix]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]
