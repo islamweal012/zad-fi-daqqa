@@ -23,13 +23,13 @@ export const C = {
 export const SAFE = {top: 120, bottom: 120, side: 38};
 
 // قرار ٢٦٢: آخر بيكسل كابشن ≤ ١٦٣٢. بريف ٢٠ ديسمبر: الكابشن في ٦٥–٧٢٪ من الارتفاع = ١٢٤٨–١٣٨٢.
-export const CAPTION = {top: 1248, bottom: 1382, size: 78};
+export const CAPTION = {top: 1248, bottom: 1632, size: 78}; // ١٦٣٢ بقرار ٣٤٩ (كان ١٣٨٢)
 
 // قرار ٢٣٧: مركز ١٢٥٠ · حد سفلي ١٤٢٥ · أقصى عرض ٩٦٠
 export const HADITH = {centerY: 1250, bottom: 1425, maxWidth: 960};
 
 // قرار ٢٨٣: ١٥٠px @ x540/y134 · بريف ٢٠ ديسمبر: أصغر كعلامة مائية ٦٥–٧٠٪ جوه المنطقة الآمنة
-export const LOGO = {size: 96, cx: 540, cy: 176, opacity: 0.68};
+export const LOGO = {size: 150, cx: 540, cy: 134, opacity: 0.68}; // ١٥٠px @ y=134 — حافته ٢٠٩ (قرار ٣٤٩)
 
 // قرار ٢٣٢ · ٢٨٧: y=1785–1792 · الشريط بيقف عند x=960
 export const PROGRESS = {y: 1785, h: 8, maxW: 960};
