@@ -10,6 +10,7 @@ on:
     branches: [main]
     paths:
       - "library/checklist.md"
+      - "library/checklist-0*.md"   # أجزاء البوابة — السكربت بيقراها (سطر ٢٨) وكانت مش متتابعة
       - "library/errors.md"
       - "scripts/build-library-pdf.py"
       - ".github/workflows/library-pdf.yml"
