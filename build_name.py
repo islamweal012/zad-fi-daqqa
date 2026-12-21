@@ -23,6 +23,34 @@ END_DUR = 3.6
 FPS = 30
 TOTAL = CONTENT_DUR + END_DUR
 
+# ---- حارس كارت الآية (قرار ١٥٥ · أمر main ٢١ ديسمبر ٢٠٢٦) ----
+# القوائم اللي تحت بتفضل زي ما هي عشان إعادة إنتاج «رجب v4» القديم،
+# بس الباني ممنوع يطلّع كارت آية جديد. العلم الخامس في كل صف: 1 = كارت آية.
+QURAN_CARD_FLAG = 1
+QURAN_MARKS = ("﴿", "﴾", "\u06dd")
+QURAN_ATTRIB = ("قال سبحانه", "قال الله", "قال تعالى", "يقول الله", "عز وجل")
+LEGACY_OK = os.environ.get("ALLOW_LEGACY_QURAN_CARD") == "1"
+
+
+def assert_no_quran_cards(cards, allow=None):
+    """أي كارت آية = توقف. الاستثناء الوحيد: ALLOW_LEGACY_QURAN_CARD=1 لإعادة إنتاج القديم."""
+    allow = LEGACY_OK if allow is None else allow
+    bad = []
+    for c in cards:
+        txt = c[2] if len(c) > 2 else ""
+        flag = c[4] if len(c) > 4 else 0
+        if flag == QURAN_CARD_FLAG:
+            bad.append((txt, "علم كارت آية"))
+        elif any(m in txt for m in QURAN_MARKS):
+            bad.append((txt, "علامة قرآنية"))
+        elif any(a in txt for a in QURAN_ATTRIB):
+            bad.append((txt, "منسوب لربنا — آية"))
+    if bad and not allow:
+        for txt, why in bad:
+            print("FAIL  كارت آية ممنوع — قرار ١٥٥: «%s» (%s)" % (txt, why), file=sys.stderr)
+        raise SystemExit("كارت آية ممنوع — قرار ١٥٥ (لإعادة إنتاج نسخة قديمة: ALLOW_LEGACY_QURAN_CARD=1)")
+
+
 CARDS = [
  (0.30, 1.85, "يا واحد رجب تترعب", "رجب", 0),
  (1.95, 3.55, "تترعب ليه؟", "ليه", 0),
@@ -51,6 +79,8 @@ CARDS = [
  (49.80, 51.90, "زي ما الذنب كده بيضاعف فين؟", "فين", 0),
  (51.95, 53.60, "في الحرم", "الحرم", 0),
 ]
+
+assert_no_quran_cards(CARDS)
 
 DIAC = re.compile(r'[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]')
 def norm(s):
