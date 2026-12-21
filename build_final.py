@@ -15,6 +15,10 @@ TAP_WAV = "tap.wav"
 NASHEED = None            # set to a file name once chosen
 OUT = "rajab_v4.mp4"
 
+# حارس كارت الآية (قرار ١٥٥ · أمر main ٢١ ديسمبر ٢٠٢٦): الباني ده هو اللي طلّع «رجب v4» المنشور.
+# الكروت نفسها لسه في build_name.py (عشان إعادة إنتاج القديم)، بس أي بناء جديد بيتوقف لو فيها كارت آية.
+b.assert_no_quran_cards(b.CARDS)
+
 W, H, GOLD, CREAM, WHITE = b.W, b.H, b.GOLD, b.CREAM, b.WHITE
 FPS = b.FPS
 INTRO_DUR = 6.68
