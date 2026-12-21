@@ -29,6 +29,23 @@ TAP_AT = ANIM_AT + 1.15   # press moment
 TOTAL = INTRO_DUR + CONTENT_DUR + END_DUR
 
 # ---------- audio ----------
+AUDIO_MASTER = os.environ.get(
+    "AUDIO_MASTER",
+    os.path.join(HERE, "..", "Content-Creation-Infrastructure", "Video_Automation", "audio_master.py"),
+)
+
+
+def master_audio(src, dst):
+    """تسوية بالقياس: loudnorm مرورين + True Peak → −١٤٫٠ LUFS ±٠٫٣ (قرار ٣٠٥).
+    ممنوع أي ميكس بالسمع، وممنوع مخرج ما يعديش التحقق."""
+    if not os.path.exists(AUDIO_MASTER):
+        raise SystemExit(f"سكربت التسوية مش موجود: {AUDIO_MASTER} — ممنوع رندر بصوت غير مقيس")
+    r = subprocess.run([sys.executable, AUDIO_MASTER, "--in", src, "--out", dst])
+    if r.returncode != 0:
+        raise SystemExit("التسوية فشلت — الجهارة أو True Peak بره المعيار (قرار ٣٠٥)")
+    return dst
+
+
 def mix_audio(path="mix_v3.m4a"):
     i_ms = 0
     c_ms = int(INTRO_DUR * 1000)
@@ -53,9 +70,15 @@ def mix_audio(path="mix_v3.m4a"):
                f"volume=enable='between(t,{INTRO_DUR+28.3:.2f},{INTRO_DUR+37.7:.2f})':volume=0[n0];")
         ins += "[n0]"; n = 5
     fc += f"{ins}amix=inputs={n}:normalize=0:duration=longest[aout]"
+    raw = path + ".raw.m4a"
     args += ["-filter_complex", fc, "-map", "[aout]", "-t", f"{TOTAL}",
-             "-c:a", "aac", "-b:a", "192k", "-ar", "48000", path]
+             "-c:a", "aac", "-b:a", "192k", "-ar", "48000", raw]
     subprocess.run(args, check=True)
+    master_audio(raw, path)
+    try:
+        os.remove(raw)
+    except OSError:
+        pass
     return path
 
 # ---------- visuals ----------
