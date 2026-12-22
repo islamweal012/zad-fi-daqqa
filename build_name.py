@@ -326,8 +326,14 @@ def _caption_render(text, key):
     )
 
 
-def render_caption(text, key):
-    """كابشن جاهز للّصق (سطر واحد، مقاس ≥ ٥٨px، حبره جوه النطاق)."""
+def render_caption(text, key, is_quran=False):
+    """كابشن جاهز للّصق (سطر واحد، مقاس ≥ ٥٨px، حبره جوه النطاق).
+
+    is_quran موجودة للتوافق مع المنادين القدامى (build_final.py بيمرّر bool(q))،
+    وأي True بيوقف فوراً: كارت الآية مكانه قالب T3-AYAH (قرار ١٥٥ · ٤٠٩).
+    """
+    if is_quran:
+        raise SystemExit("كارت آية ممنوع — قرار ١٥٥/٤٠٩: مكانه قالب T3-AYAH")
     return _caption_render(text, key)[0]
 
 
