@@ -91,11 +91,12 @@
         {
           "id": "end_card",
           "role": "كارت المنصة",
-          "min_seconds": 3.0,
+          "min_seconds": 4.0,
           "hold_to_last_frame": true,
           "no_loop": true,
           "no_caption_ink": true,
-          "spec": "motion_kit.json → end_cards"
+          "spec": "motion_kit.json → end_cards",
+          "min_seconds_tolerance": 0.2
         }
       ],
       "audio_layers": [
@@ -149,9 +150,10 @@
         {
           "id": "end_card",
           "role": "كارت المنصة",
-          "min_seconds": 3.0,
+          "min_seconds": 4.0,
           "hold_to_last_frame": true,
-          "no_caption_ink": true
+          "no_caption_ink": true,
+          "min_seconds_tolerance": 0.2
         }
       ],
       "audio_layers": [
@@ -197,9 +199,10 @@
         {
           "id": "end_card",
           "role": "كارت المنصة",
-          "min_seconds": 3.0,
+          "min_seconds": 4.0,
           "hold_to_last_frame": true,
-          "no_caption_ink": true
+          "no_caption_ink": true,
+          "min_seconds_tolerance": 0.2
         }
       ],
       "open_questions": [

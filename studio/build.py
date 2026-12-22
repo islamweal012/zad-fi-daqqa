@@ -119,10 +119,25 @@ class Captions:
         self.gold = tuple(int(c["style"]["color_keyword"][i:i + 2], 16) for i in (1, 3, 5))
         self.white = (255, 255, 255)
         z = c["safe_zone"]["px_band"]
+        self.band_normal = (z["top"], z["bottom"])
         self.center_normal = (z["top"] + z["bottom"]) // 2
         h = c["hook_exception"]["px_band"]
+        self.band_hook = (h["top"], h["bottom"])
         self.center_hook = (h["top"] + h["bottom"]) // 2
         self.hook_seconds = c["hook_exception"]["seconds"]
+
+    def place_y(self, img, in_hook):
+        """y بحيث مركز الحبر يقع على مركز النطاق (١٣٩٢ عادي · ١٣٦٣ هوك)."""
+        top, bottom = self.band_hook if in_hook else self.band_normal
+        center = (top + bottom) // 2
+        bb = img.getbbox() or (0, 0, img.width, img.height)
+        y = center - (bb[1] + bb[3]) // 2
+        if bb[3] - bb[1] <= bottom - top:
+            if y + bb[1] < top:
+                y = top - bb[1]
+            elif y + bb[3] > bottom:
+                y = bottom - bb[3]
+        return y
 
     def _layout(self, words, font, space):
         lines, cur, curw = [], [], 0.0
@@ -255,17 +270,20 @@ def build_video(manifest, out_dir, kit, looks, presets):
     overlays = []
     for i, cue in enumerate(cues):
         t_mid = (cue["start"] + cue["end"]) / 2
-        center = caps.center_hook if t_mid < caps.hook_seconds else caps.center_normal
+        in_hook = t_mid < caps.hook_seconds
         img = caps.render(cue["words"], manifest.get("keyword"), t_mid)
         p = os.path.join(tmp, f"cue{i:03d}.png")
         img.save(p)
         x = (W - img.width) // 2
-        y = center - img.height // 2
+        y = caps.place_y(img, in_hook)
         overlays.append((p, x, y, cue["start"], cue["end"]))
 
     end_png = os.path.join(tmp, "end.png")
     render_end_card(manifest, kit, looks, (W, H)).save(end_png)
-    end_secs = float((manifest.get("end_card") or {}).get("seconds", 3.0))
+    tpl = (presets.get("templates") or {}).get(manifest.get("template") or "", {})
+    preset_end = next((b.get("min_seconds") for b in tpl.get("blocks", [])
+                       if b.get("id") == "end_card" and b.get("min_seconds")), 3.0)
+    end_secs = float((manifest.get("end_card") or {}).get("seconds", preset_end))
 
     # فلتر الفيديو: قص + تحجيم + كابشنات + كارت
     parts = [f"[0:v]trim=start={start}:duration={dur},setpts=PTS-STARTPTS,"
@@ -290,7 +308,7 @@ def build_video(manifest, out_dir, kit, looks, presets):
             "-t", f"{dur + end_secs:.3f}", os.path.join(out_dir, "video_silent.mp4")]
     el, _ = run(cmd, "build video")
     shutil.rmtree(tmp, ignore_errors=True)
-    return el, dur, end_secs
+    return el, dur, end_secs, cues
 
 
 def build_audio(manifest, out_dir, rack, total):
@@ -324,7 +342,7 @@ def build_audio(manifest, out_dir, rack, total):
         idx += 1
     graph = ";".join(mix + chains + [f"[{last}]alimiter=limit=0.84,"
                                      f"apad=whole_dur={total:.3f},atrim=0:{total:.3f},"
-                                     "loudnorm=I=-14:TP=-1.5:LRA=11[out]"])
+                                     "loudnorm=I=-14:TP=-1.8:LRA=11[out]"])
     cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error"] + inputs + [
         "-filter_complex", graph, "-map", "[out]", "-ar", "48000", "-ac", "2",
         os.path.join(out_dir, "audio_master.wav")]
@@ -332,9 +350,9 @@ def build_audio(manifest, out_dir, rack, total):
     return el
 
 
-def end_hold_seconds(path, total):
+def end_hold_seconds(path, total, window=4.6):
     """يقيس ثبات آخر الفيديو بـfreezedetect (تحمل ضوضاء الترميز)."""
-    seek = max(0.0, total - 3.6)
+    seek = max(0.0, total - window)
     _, p = run(["ffmpeg", "-hide_banner", "-nostats", "-ss", f"{seek:.2f}", "-i", path,
                 "-vf", "freezedetect=n=0.001:d=2.5", "-map", "0:v", "-f", "null", "-"],
                "end-hold")
@@ -370,7 +388,7 @@ def main():
         raise SystemExit("البوابة منعت البيلد — مفيش ملف خارج.")
 
     t0 = time.time()
-    v_el, dur, end_secs = build_video(manifest, args.out, kit, looks, presets)
+    v_el, dur, end_secs, cues = build_video(manifest, args.out, kit, looks, presets)
     total = dur + end_secs
     a_el = build_audio(manifest, args.out, rack, total)
     final = os.path.join(args.out, "final.mp4")
@@ -394,7 +412,7 @@ def main():
             "all_single_line": all(len(c["words"]) > 0 for c in cues),
         }
     lufs, tp = measure_loudness(final)
-    hold = end_hold_seconds(final, total)
+    hold = end_hold_seconds(final, total, end_secs + 0.6)
     report.update({
         "output": final,
         "duration_s": round(ffprobe_duration(final), 3),

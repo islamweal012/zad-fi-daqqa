@@ -5,7 +5,6 @@
   "updated": "2026-12-22",
   "master": {
     "target_lufs": -14.0,
-    "true_peak_max_dbtp": -1.5,
     "loudness_range_lu": 11,
     "sample_rate": 48000,
     "channels": 2,
@@ -20,11 +19,14 @@
       "equalizer=f=3200:t=q:w=1.4:g=1.5",
       "deesser",
       "acompressor=threshold=0.125:ratio=3:attack=8:release=180",
-      "alimiter=limit=0.84",
-      "loudnorm=I=-14:TP=-1.5:LRA=11 (تمريرتين: قياس ثم تنفيذ)"
+      "alimiter=limit=0.84 (سقف أمان −١٫٥ dBTP — مش الهدف)",
+      "loudnorm=I=-14:TP=-1.8:LRA=11 (هدف الماستر −١٫٨ dBTP)"
     ],
-    "measured": "الممر كامل على ١٠ ثواني صوت = ٠.٥ ثانية · الناتج -13.9 إلى -14.0 LUFS",
-    "reference_impl": "lab/mix.py (موجود في الريبو) — نفس الهدف -14 LUFS / -1 dBTP"
+    "measured": "الممر كامل على ١٠ ثواني صوت = ٠٫٥–٠٫٩ ثانية · الناتج −13.9 إلى −14.0 LUFS · True peak ≈ −١٫٨ dBTP",
+    "reference_impl": "lab/mix.py (موجود في الريبو) — نفس الهدف -14 LUFS / -1 dBTP",
+    "target_true_peak_dbtp": -1.8,
+    "gate_ceiling_dbtp": -1.5,
+    "note": "الاتنين مع بعض: الماستر بيستهدف −١٫٨ dBTP (هامش أمان للترميز)، والبوابة بترفض أي حاجة أعلى من −١٫٥ dBTP."
   },
   "templates": {
     "T1-SHEIKH": {
@@ -185,7 +187,7 @@
     "measure": "ffmpeg -af ebur128=peak=true (أو loudnorm print_format=json)",
     "gates": [
       "الماستر -14.0 ±0.3 LUFS",
-      "True peak ≤ -1.5 dBTP",
+      "True peak ≤ −١٫٥ dBTP (البوابة) مع استهداف −١٫٨ dBTP في الماستر",
       "النشيد مش مسموع بوضوح تحت الكلام (يُقاس: فرق ≥ 20 LU بين الكلام والنشيد وقت الكلام)",
       "سكوت تام في أول ثانيتين من الكارت",
       "مفيش طبقتين بيتكلموا في نفس الوقت (راوي/شيخ/تلاوة)"
