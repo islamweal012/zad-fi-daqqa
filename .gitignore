@@ -1,3 +1,7 @@
 
 # LUTs بتتولد من studio/luts/make_luts.py — مش متكومتة
 studio/luts/*.cube
+
+# python
+__pycache__/
+*.pyc

@@ -175,22 +175,28 @@ def cap_font_path():
 
 
 # ---- موضع الكابشن: قرار اسلام ٢٢ ديسمبر ٢٠٢٦ — الحبر كله جوه ٧٠–٧٥٪ من ١٩٢٠ ----
-CAP_BAND_TOP, CAP_BAND_BOTTOM = 1325, 1459     # ٧٠٪ → ٧٥٪ من ١٩٢٠
+CAP_BAND_TOP, CAP_BAND_BOTTOM = 1344, 1440     # ٧٠٪ → ٧٥٪ من ١٩٢٠ (نطاق الحبر ٩٦px · المركز ١٣٩٢)
 CAP_BAND_CENTER = (CAP_BAND_TOP + CAP_BAND_BOTTOM) // 2   # ١٣٩٢
 CAP_PAD_Y = 24                                  # نفس pady في render_caption
 
-def caption_paste_y(img_h, pad_y=CAP_PAD_Y):
-    """y اللي يخلي حبر الكابشن (أعلى وأوطى) جوه النطاق ٧٠–٧٥٪.
+def caption_paste_y(img, pad_y=CAP_PAD_Y):
+    """y اللي يخلي حبر الكابشن (أعلى وأوطى) جوه النطاق ٧٠–٧٥٪ ومركزه على ١٣٩٢.
+    بيقيس الـbbox الفعلي للصورة (مش الـpadding) عشان المركز يطلع مضبوط.
     لو الكابشن أطول من النطاق نفسه، بيتوسّط على ١٣٩٢ وبيرجّع تحذير."""
-    ink_h = max(1, img_h - 2 * pad_y)
+    if isinstance(img, int):
+        img_h, bb = img, (0, 0, 0, img)
+    else:
+        img_h = img.height
+        bb = img.getbbox() or (0, 0, img.width, img.height)
+    ink_top_in, ink_bottom_in = bb[1], bb[3]
+    ink_h = max(1, ink_bottom_in - ink_top_in)
     band_h = CAP_BAND_BOTTOM - CAP_BAND_TOP
-    y = CAP_BAND_CENTER - img_h // 2
+    y = CAP_BAND_CENTER - (ink_top_in + ink_bottom_in) // 2      # توسيط على الحبر
     if ink_h <= band_h:
-        ink_top, ink_bottom = y + pad_y, y + img_h - pad_y
-        if ink_top < CAP_BAND_TOP:
-            y += CAP_BAND_TOP - ink_top
-        elif ink_bottom > CAP_BAND_BOTTOM:
-            y -= ink_bottom - CAP_BAND_BOTTOM
+        if y + ink_top_in < CAP_BAND_TOP:
+            y = CAP_BAND_TOP - ink_top_in
+        elif y + ink_bottom_in > CAP_BAND_BOTTOM:
+            y = CAP_BAND_BOTTOM - ink_bottom_in
     else:
         print(f"[تحذير] حبر الكابشن {ink_h}px أطول من نطاق {band_h}px (٧٠–٧٥٪) — اتوسّط على {CAP_BAND_CENTER}")
     return y
@@ -358,7 +364,7 @@ def build(mode="test"):
                 if s <= t <= e:
                     cur = plates[i]
             if cur is not None:
-                py = caption_paste_y(cur.height)
+                py = caption_paste_y(cur)
                 f.paste(cur, ((W - cur.width) // 2, py), cur)
             d = ImageDraw.Draw(f)
             d.rectangle((0, 1900, W - 1, 1907), fill=(58, 50, 34))
@@ -402,7 +408,7 @@ def build(mode="test"):
         for j, (cs, ce, txt, key, q) in enumerate(CARDS):
             if cs <= t <= ce:
                 p = plates[j]
-                f.paste(p, ((W - p.width) // 2, caption_paste_y(p.height)), p)
+                f.paste(p, ((W - p.width) // 2, caption_paste_y(p)), p)
                 break
         d.rectangle((0, 1900, W - 1, 1907), fill=(58, 50, 34))
         d.rectangle((0, 1900, int(W * t / TOTAL), 1907), fill=CREAM)
