@@ -173,6 +173,29 @@ def cap_font_path():
     )
 
 
+
+# ---- موضع الكابشن: قرار اسلام ٢٢ ديسمبر ٢٠٢٦ — الحبر كله جوه ٧٠–٧٥٪ من ١٩٢٠ ----
+CAP_BAND_TOP, CAP_BAND_BOTTOM = 1325, 1459     # ٧٠٪ → ٧٥٪ من ١٩٢٠
+CAP_BAND_CENTER = (CAP_BAND_TOP + CAP_BAND_BOTTOM) // 2   # ١٣٩٢
+CAP_PAD_Y = 24                                  # نفس pady في render_caption
+
+def caption_paste_y(img_h, pad_y=CAP_PAD_Y):
+    """y اللي يخلي حبر الكابشن (أعلى وأوطى) جوه النطاق ٧٠–٧٥٪.
+    لو الكابشن أطول من النطاق نفسه، بيتوسّط على ١٣٩٢ وبيرجّع تحذير."""
+    ink_h = max(1, img_h - 2 * pad_y)
+    band_h = CAP_BAND_BOTTOM - CAP_BAND_TOP
+    y = CAP_BAND_CENTER - img_h // 2
+    if ink_h <= band_h:
+        ink_top, ink_bottom = y + pad_y, y + img_h - pad_y
+        if ink_top < CAP_BAND_TOP:
+            y += CAP_BAND_TOP - ink_top
+        elif ink_bottom > CAP_BAND_BOTTOM:
+            y -= ink_bottom - CAP_BAND_BOTTOM
+    else:
+        print(f"[تحذير] حبر الكابشن {ink_h}px أطول من نطاق {band_h}px (٧٠–٧٥٪) — اتوسّط على {CAP_BAND_CENTER}")
+    return y
+
+
 def render_caption(text, key, is_quran):
     """كابشن الكلام (قرار ٣٢٧/٢٩١) أو كارت آية (تصميمه القديم — متغيّرش)."""
     if is_quran:
@@ -335,7 +358,7 @@ def build(mode="test"):
                 if s <= t <= e:
                     cur = plates[i]
             if cur is not None:
-                py = 1272 + (430 - cur.height) // 2
+                py = caption_paste_y(cur.height)
                 f.paste(cur, ((W - cur.width) // 2, py), cur)
             d = ImageDraw.Draw(f)
             d.rectangle((0, 1900, W - 1, 1907), fill=(58, 50, 34))
@@ -379,7 +402,7 @@ def build(mode="test"):
         for j, (cs, ce, txt, key, q) in enumerate(CARDS):
             if cs <= t <= ce:
                 p = plates[j]
-                f.paste(p, ((W - p.width) // 2, 1272 + (430 - p.height) // 2), p)
+                f.paste(p, ((W - p.width) // 2, caption_paste_y(p.height)), p)
                 break
         d.rectangle((0, 1900, W - 1, 1907), fill=(58, 50, 34))
         d.rectangle((0, 1900, int(W * t / TOTAL), 1907), fill=CREAM)
