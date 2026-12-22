@@ -1,0 +1,11 @@
+# أسرار ومفاتيح — متترفعش أبداً
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+secrets/
+.netrc
+credentials*
