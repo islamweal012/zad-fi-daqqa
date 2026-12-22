@@ -64,11 +64,11 @@
     "logo": {
       "file": "assets/branding/logo_512.png",
       "display_px": 150,
-      "position": "أعلى يمين، y=60"
+      "position": "أعلى المنتصف، y=134 (الحافة السفلية ٢٠٩) — قرار ٢٨٣/٣٢١"
     },
     "sheikh_name_card": {
       "size_px": 36,
-      "position": "تحت اللوجو مباشرة بفاصل ١٢px",
+      "position": "تحت اللوجو مباشرة بفاصل ١٢px، في نص الفريم",
       "only_for": [
         "T1-SHEIKH"
       ],
@@ -80,7 +80,7 @@
   "hadith_cards": {
     "background": {
       "fill": "rgba(10,18,32,0.82)",
-      "border": "#C6A040 3px",
+      "border": "#C9A227 3px",
       "radius_px": 28,
       "shadow": "ظل ناعم ١٢px"
     },
@@ -106,7 +106,7 @@
     "usage": "T3-AYAH فقط",
     "style": {
       "panel": "rgba(12,18,32,0.72)",
-      "border": "1px #C6A040 بنسبة ٤٥٪",
+      "border": "1px #C9A227 بنسبة ٤٥٪",
       "radius_px": 24,
       "text": "#E9DFC7"
     },
