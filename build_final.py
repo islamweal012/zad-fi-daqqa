@@ -256,7 +256,7 @@ def main():
         for j, (cs, ce, txt, key, q) in enumerate(b.CARDS):
             if cs <= t <= ce:
                 p = plates[j]
-                f.paste(p, ((W - p.width) // 2, 1272 + (430 - p.height) // 2), p)
+                f.paste(p, ((W - p.width) // 2, b.caption_paste_y(p.height)), p)
                 break
         bar(d, INTRO_DUR + t)
         enc.stdin.write(f.tobytes())

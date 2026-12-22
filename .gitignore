@@ -1,4 +1,4 @@
-# أسرار ومفاتيح — متترفعش أبداً
+# أسرار ومفاتيح — متترفعهاش أبداً
 .env
 .env.*
 !.env.example
@@ -9,3 +9,10 @@
 secrets/
 .netrc
 credentials*
+
+# LUTs بتتولد من studio/luts/make_luts.py — مش متكومتة
+studio/luts/*.cube
+
+# python
+__pycache__/
+*.pyc
