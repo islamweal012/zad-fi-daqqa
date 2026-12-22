@@ -1,3 +1,14 @@
+# أسرار ومفاتيح — متترفعهاش أبداً
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+secrets/
+.netrc
+credentials*
 
 # LUTs بتتولد من studio/luts/make_luts.py — مش متكومتة
 studio/luts/*.cube
