@@ -28,30 +28,30 @@ TOTAL = CONTENT_DUR + END_DUR
 # بس الباني ممنوع يطلّع كارت آية جديد. العلم الخامس في كل صف: 1 = كارت آية.
 QURAN_CARD_FLAG = 1
 QURAN_MARKS = ("﴿", "﴾", "\u06dd")
-QURAN_ATTRIB = ("قال سبحانه", "قال الله", "قال تعالى", "يقول الله", "عز وجل")
-LEGACY_OK = os.environ.get("ALLOW_LEGACY_QURAN_CARD") == "1"
-
-
-def assert_no_quran_cards(cards, allow=None):
-    """أي كارت آية = توقف. الاستثناء الوحيد: ALLOW_LEGACY_QURAN_CARD=1 لإعادة إنتاج القديم."""
-    allow = LEGACY_OK if allow is None else allow
+def assert_no_quran_cards(cards):
+    """حارس الكابشن — قرار ١٥٥ · ٤٠٩ · G-08 · بند النص ١٩. مفيش استثناء ومفيش باب خلفي:
+    · علم كارت آية (q=1) = ممنوع نهائياً.
+    · أي قوس قرآني ﴿ ﴾ في كابشن عادي = ممنوع (خارج قالب T3-AYAH).
+    · ذكر ربنا في جملة عادية مسموح — «قال سبحانه وتعالى» كلام مش كارت آية.
+    ملاحظة G-08: اقتباس آية على لسان الراوي خارج T3-AYAH ممنوع حتى من غير أقواس.
+    سطر «يعني إيه فلا تظلموا فيهن أنفسكم؟» في CARDS_ALL سطر اختبار بصري بس
+    (قرار ٤١٩: بيلد «رجب» مش هيتعاد نشره) — وده مش استثناء في الحارس.
+    """
     bad = []
     for c in cards:
         txt = c[2] if len(c) > 2 else ""
         flag = c[4] if len(c) > 4 else 0
         if flag == QURAN_CARD_FLAG:
-            bad.append((txt, "علم كارت آية"))
+            bad.append((txt, "علم كارت آية (q=1)"))
         elif any(m in txt for m in QURAN_MARKS):
-            bad.append((txt, "علامة قرآنية"))
-        elif any(a in txt for a in QURAN_ATTRIB):
-            bad.append((txt, "منسوب لربنا — آية"))
-    if bad and not allow:
+            bad.append((txt, "قوس قرآني ﴿﴾ خارج T3-AYAH — G-08/بند النص ١٩"))
+    if bad:
         for txt, why in bad:
-            print("FAIL  كارت آية ممنوع — قرار ١٥٥: «%s» (%s)" % (txt, why), file=sys.stderr)
-        raise SystemExit("كارت آية ممنوع — قرار ١٥٥ (لإعادة إنتاج نسخة قديمة: ALLOW_LEGACY_QURAN_CARD=1)")
+            print("FAIL  كارت آية/قوس قرآني ممنوع: «%s» (%s)" % (txt, why), file=sys.stderr)
+        raise SystemExit("كارت آية أو قوس قرآني ممنوع — قرار ١٥٥ · ٤٠٩ · G-08 (الآيات في T3-AYAH بس)")
 
 
-CARDS = [
+CARDS_ALL = [
  (0.30, 1.85, "يا واحد رجب تترعب", "رجب", 0),
  (1.95, 3.55, "تترعب ليه؟", "ليه", 0),
  (3.60, 5.90, "لأن الذنب بيضاعف في الأشهر الحرم", "بيضاعف", 0),
@@ -70,8 +70,8 @@ CARDS = [
  (31.80, 33.40, "السَّمَاوَاتِ وَالْأَرْضَ مِنْهَا أَرْبَعَةٌ حُرُمٌ", None, 1),
  (33.45, 35.10, "ذَٰلِكَ الدِّينُ الْقَيِّمُ", None, 1),
  (35.90, 37.70, "فَلَا تَظْلِمُوا فِيهِنَّ أَنفُسَكُمْ", None, 1),
- (37.75, 40.10, "يعني في الأشهر الحرم، في قول بعض المفسرين", "المفسرين", 0),
- (40.15, 42.30, "يعني إيه ﴿فلا تظلموا فيهن أنفسكم﴾؟", "يعني", 0),
+ (37.75, 40.10, "يعني في الأشهر الحرم في قول بعض المفسرين", "المفسرين", 0),
+ (40.15, 42.30, "يعني إيه فلا تظلموا فيهن أنفسكم؟", "يعني", 0),
  (42.40, 43.70, "يعني بالذنوب والمعاصي", "المعاصي", 0),
  (44.25, 45.60, "في الأشهر دي بالذات", "بالذات", 0),
  (46.65, 47.95, "الذنب بيضاعف", "بيضاعف", 0),
@@ -80,7 +80,85 @@ CARDS = [
  (51.95, 53.60, "في الحرم", "الحرم", 0),
 ]
 
+def is_quran_card(c):
+    """كارت آية = علم ١ أو قوس قرآني ﴿﴾. ذكر ربنا في جملة عادية مش كارت آية."""
+    txt = c[2] if len(c) > 2 else ""
+    flag = c[4] if len(c) > 4 else 0
+    return flag == QURAN_CARD_FLAG or any(m in txt for m in QURAN_MARKS)
+
+
+# قرار ١٥٥/٤٠٩: كروت الآية ممنوعة في البيلد — مكانها قالب T3-AYAH (شات زجاجي).
+# البيانات محفوظة في CARDS_ALL للمرجع، والبيلد بيمشي على CARDS بس.
+LEGACY_QURAN_CARDS = [c for c in CARDS_ALL if is_quran_card(c)]
+CARDS = [c for c in CARDS_ALL if not is_quran_card(c)]
+if LEGACY_QURAN_CARDS:
+    print(f"[استبعاد] {len(LEGACY_QURAN_CARDS)} كارت آية مش داخل البيلد (قرار ١٥٥/٤٠٩ — مكانها T3-AYAH):")
+    for _c in LEGACY_QURAN_CARDS:
+        print(f"   · «{_c[2]}»")
 assert_no_quran_cards(CARDS)
+
+# ---- تقسيم الكيو الطويل (قرار ٣٢٧: ٢–٤ كلمات للكيو) ----
+CAP_MAX_WORDS = 4
+
+
+def split_cue(start, end, text, key, word_times=None, allow_estimated=False):
+    """يقسّم كيو أطول من ٤ كلمات لكيوبات ٢–٤ كلمات (قرار ٣٢٧).
+
+    word_times: [(بداية الكلمة, نهايتها), ...] بنفس ترتيب كلمات النص — من Groq.
+    من غيرها: ValueError، مفيش تقدير (G-10 · ٤٠٣ · ٤٢٤).
+    allow_estimated معامل صريح افتراضيًا False، وممنوع يعدّي من build() في الإنتاج.
+    مفيش فلاج عام ولا متغير بيئة يفتح التقدير.
+    """
+    words = text.split()
+    if len(words) <= CAP_MAX_WORDS:
+        return [(start, end, text, key)]
+
+    n = -(-len(words) // CAP_MAX_WORDS)          # عدد الكيوبات
+    base, extra = divmod(len(words), n)
+    groups, idx, i = [], [], 0
+    for g in range(n):
+        size = base + (1 if g < extra else 0)
+        groups.append(words[i:i + size])
+        idx.append((i, i + size))
+        i += size
+
+    if word_times is not None:
+        if len(word_times) != len(words):
+            raise ValueError(
+                f"word_timestamps مش مطابقة للنص: {len(word_times)} توقيت مقابل {len(words)} كلمة "
+                f"— «{text}»")
+        cues = []
+        for g, (a, b) in zip(groups, idx):
+            cues.append((round(float(word_times[a][0]), 3),
+                         round(float(word_times[b - 1][1]), 3),
+                         " ".join(g), key))
+        return cues
+
+    if not allow_estimated:
+        raise ValueError(
+            f"تقسيم الكيو محتاج word_timestamps من Groq (G-10 · قرار ٤٠٣/٤٢٤) — "
+            f"مفيش تقدير في الإنتاج: «{text}»")
+
+    # اختبار بصري بس: توزيع تقديري بنسبة عدد حروف كل كيو، متصل من غير فراغ.
+    weights = [sum(len(w) for w in g) for g in groups]
+    total_w = sum(weights) or 1
+    span = end - start
+    cues, t = [], start
+    for g, w in zip(groups, weights):
+        d = span * w / total_w
+        cues.append([round(t, 3), round(t + d, 3), " ".join(g), key])
+        t += d
+    cues[-1][1] = end
+    return [tuple(c) for c in cues]
+
+
+def split_all(cards, word_times=None, allow_estimated=False):
+    out = []
+    for (s0, e0, txt, key, *_rest) in cards:
+        out.extend(split_cue(s0, e0, txt, key,
+                             word_times=(word_times or {}).get(txt),
+                             allow_estimated=allow_estimated))
+    return out
 
 DIAC = re.compile(r'[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]')
 def norm(s):
@@ -178,107 +256,79 @@ def cap_font_path():
 CAP_BAND_TOP, CAP_BAND_BOTTOM = 1344, 1440     # ٧٠٪ → ٧٥٪ من ١٩٢٠ (نطاق الحبر ٩٦px · المركز ١٣٩٢)
 CAP_BAND_CENTER = (CAP_BAND_TOP + CAP_BAND_BOTTOM) // 2   # ١٣٩٢
 CAP_PAD_Y = 24                                  # نفس pady في render_caption
+CAP_BAND_H = CAP_BAND_BOTTOM - CAP_BAND_TOP     # ٩٦px — ارتفاع الحبر المسموح
 
-def caption_paste_y(img, pad_y=CAP_PAD_Y):
-    """y اللي يخلي حبر الكابشن (أعلى وأوطى) جوه النطاق ٧٠–٧٥٪ ومركزه على ١٣٩٢.
-    بيقيس الـbbox الفعلي للصورة (مش الـpadding) عشان المركز يطلع مضبوط.
-    لو الكابشن أطول من النطاق نفسه، بيتوسّط على ١٣٩٢ وبيرجّع تحذير."""
-    if isinstance(img, int):
-        img_h, bb = img, (0, 0, 0, img)
-    else:
-        img_h = img.height
-        bb = img.getbbox() or (0, 0, img.width, img.height)
+def caption_paste_y(img):
+    """y اللي يخلي حبر الكابشن جوه ١٣٤٤–١٤٤٠ ومركزه على ١٣٩٢.
+    بيقيس الـbbox الفعلي للصورة (مش الحشو) عشان المركز يطلع مضبوط."""
+    bb = img.getbbox() or (0, 0, img.width, img.height)
     ink_top_in, ink_bottom_in = bb[1], bb[3]
     ink_h = max(1, ink_bottom_in - ink_top_in)
-    band_h = CAP_BAND_BOTTOM - CAP_BAND_TOP
     y = CAP_BAND_CENTER - (ink_top_in + ink_bottom_in) // 2      # توسيط على الحبر
-    if ink_h <= band_h:
+    if ink_h <= CAP_BAND_H:
         if y + ink_top_in < CAP_BAND_TOP:
             y = CAP_BAND_TOP - ink_top_in
         elif y + ink_bottom_in > CAP_BAND_BOTTOM:
             y = CAP_BAND_BOTTOM - ink_bottom_in
     else:
-        print(f"[تحذير] حبر الكابشن {ink_h}px أطول من نطاق {band_h}px (٧٠–٧٥٪) — اتوسّط على {CAP_BAND_CENTER}")
+        print(f"[تحذير] حبر الكابشن {ink_h}px أطول من نطاق {CAP_BAND_H}px (٧٠–٧٥٪) — اتوسّط على {CAP_BAND_CENTER}")
     return y
 
 
-def render_caption(text, key, is_quran):
-    """كابشن الكلام (قرار ٣٢٧/٢٩١) أو كارت آية (تصميمه القديم — متغيّرش)."""
-    if is_quran:
-        # كارت الآية عنصر مختلف مش كابشن كلام: سايب بالحرف زي ما كان (NASKH · CREAM · خطين ذهب)
-        assert_coverage(text, NASKH)
-        font = None
-        words = text.split()
-        for fs in [60, 56, 52, 48]:
-            font = ImageFont.truetype(NASKH, fs)
-            sp = font.getlength(" ")
-            lines = layout(words, font, CAP_MAXW, sp)
-            if len(lines) <= 3:
-                break
-        asc, desc = font.getmetrics()
-        th = asc + desc
-        lh = int(th * 1.14)
-        widths = [sum(font.getlength(w) for w in ln) + sp * (len(ln) - 1) for ln in lines]
-        tw = int(max(widths))
-        w = tw + 120
-        h = lh * (len(lines) - 1) + th + 52
-        top = 26
-        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        d = ImageDraw.Draw(img)
-        for yy in (6, h - 10):
-            d.rectangle((14, yy, w - 14, yy + 2), fill=(GOLD[0], GOLD[1], GOLD[2], 235))
-        for i, ln in enumerate(lines):
-            y = top + asc + i * lh
-            xr = (w + widths[i]) / 2
-            for word in ln:
-                ww = font.getlength(word)
-                d.text((xr, y), word, font=font, fill=CREAM, anchor="rs",
-                       stroke_width=3, stroke_fill=(0, 0, 0, 190))
-                xr -= ww + sp
-        return img
-
-    # كابشن الكلام — Cairo Black + RAQM، بدون بوكس، ستروك أسود ٥px
+def _caption_render(text, key):
+    """يرجّع (الصورة، المقاس، ارتفاع الحبر). بيرفض لو الكيو محتاج أصغر من ٥٨px.
+    كابشن الكلام (قرار ٣٢٧/٢٩١): كيوب واحد = سطر واحد، حبره جوه ٩٦px.
+    كروت الآية مش هنا — قرار ٤٠٩ بيحصرها في قالب T3-AYAH."""
+    if "،" in text:                      # بند النص ١١: مفيش فاصلة في الكابشن
+        print(f"[نص ١١] شلت الفاصلة «،» من الكابشن: «{text}»")
+        text = text.replace("،", " ")
     font_path = cap_font_path()
     assert_coverage(text, font_path)
     words = text.split()
-    size = 64
-    lines = widths = None
-    while size >= CAP_MIN_SIZE:
+
+    def _draw(size):
         font = ImageFont.truetype(font_path, size, layout_engine=ImageFont.Layout.RAQM)
         sp = font.getlength(" ")
         lines = layout(words, font, CAP_MAXW, sp)
         widths = [sum(font.getlength(w) for w in ln) + sp * (len(ln) - 1) for ln in lines]
-        if len(lines) <= 2 and max(widths) <= CAP_MAXW:
-            break
-        size -= 2
-    if size < CAP_MIN_SIZE:
-        # مفيش تصغير تحت أرضية قرار ٢٩١: نرفض ونقول السطر وعرضه والحد
-        raise ValueError(
-            f"سطر الكابشن مش داخل: {len(lines)} سطر وأعرض سطر {max(widths):.0f}px "
-            f"(الحد سطرين و{CAP_MAXW}px) عند أرضية {CAP_MIN_SIZE}px — السطر: «{text}» · "
-            f"الحل: قسّم السطر ٢–٤ كلمات (قرار ٣٢٧)، متصغّرش تحت {CAP_MIN_SIZE}px"
-        )
-    asc, desc = font.getmetrics()
-    th = asc + desc
-    lh = int(th * 1.14)
-    tw = int(max(widths))
-    padx, pady = 42, 24
-    w = tw + padx * 2
-    h = lh * (len(lines) - 1) + th + pady * 2
-    top = pady
-    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    # مفيش بوكس أسود — الستروك هو اللي بيعزل (قرار ٣٢٧)
-    for i, ln in enumerate(lines):
-        y = top + asc + i * lh
-        xr = (w + widths[i]) / 2
-        for word in ln:
-            ww = font.getlength(word)
-            col = CAP_GOLD if key and norm(word) == norm(key) else CAP_WHITE
-            d.text((xr, y), word, font=font, fill=col, anchor="rs",
-                   stroke_width=CAP_STROKE, stroke_fill=(0, 0, 0, 190))
-            xr -= ww + sp
-    return img
+        asc, desc = font.getmetrics()
+        th = asc + desc
+        lh = int(th * 1.14)
+        tw = int(max(widths))
+        padx, pady = 42, 24
+        w = tw + padx * 2
+        h = lh * (len(lines) - 1) + th + pady * 2
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        for i, ln in enumerate(lines):
+            y = pady + asc + i * lh
+            xr = (w + widths[i]) / 2
+            for word in ln:
+                ww = font.getlength(word)
+                col = CAP_GOLD if key and norm(word) == norm(key) else CAP_WHITE
+                d.text((xr, y), word, font=font, fill=col, anchor="rs",
+                       stroke_width=CAP_STROKE, stroke_fill=(0, 0, 0, 190))
+                xr -= ww + sp
+        bb = img.getbbox() or (0, 0, w, h)
+        return img, len(lines), bb[3] - bb[1], max(widths)
+
+    # أكبر مقاس بين ٦٤ و٥٨ بيدي سطر واحد وحبره ≤ ٩٦px. مفيش نزول تحت ٥٨px.
+    for size in range(64, CAP_MIN_SIZE - 1, -2):
+        img, nlines, ink, widest = _draw(size)
+        if widest > CAP_MAXW:
+            continue
+        if nlines == 1 and ink <= CAP_BAND_H:
+            return img, size, ink
+    raise ValueError(
+        f"الكابشن مش داخل النطاق عند أرضية {CAP_MIN_SIZE}px: «{text}» — "
+        f"قسّمه لكيوبات ٢–{CAP_MAX_WORDS} كلمات (قرار ٣٢٧). "
+        f"النطاق {CAP_BAND_H}px والمقاس ممنوع ينزل تحت {CAP_MIN_SIZE}px."
+    )
+
+
+def render_caption(text, key):
+    """كابشن جاهز للّصق (سطر واحد، مقاس ≥ ٥٨px، حبره جوه النطاق)."""
+    return _caption_render(text, key)[0]
 
 
 def text_box(text, fs, maxw=960, pad=34, fill=(6, 7, 9, 214)):
@@ -341,13 +391,26 @@ def end_card(backdrop, logo, name=None):
     return im.convert("RGB")
 
 # ---------------- render ----------------
-def build(mode="test"):
+def build(mode="prod", word_times=None, allow_estimated=False):
+    """mode="test" = معاينة بصرية بس · أي وضع تاني = إنتاج.
+
+    في الإنتاج: مفيش توقيت تقديري بأي شكل — allow_estimated=True بيوقف البيلد،
+    والتقسيم بياخد word_times من Groq أو يرمي ValueError (G-10 · ٤٠٣ · ٤٢٤).
+    """
+    if mode != "test" and allow_estimated:
+        raise SystemExit("ممنوع: توقيت تقديري في بيلد إنتاجي (G-10 · قرار ٤٠٣/٤٢٤) — "
+                         "هات word_timestamps من Groq.")
+    if mode == "test":
+        print("=== وضع اختبار بصري (TEST-ONLY): المخرج ده مش إنتاجي ===")
+        cues = split_all(CARDS, word_times=word_times, allow_estimated=True)
+    else:
+        cues = split_all(CARDS, word_times=word_times)   # ValueError لو مفيش توقيت كلمات
     logo = make_logo()
     backdrop = make_backdrop()
     ov = static_overlay(logo)
     plates = []
-    for (s, e, txt, key, q) in CARDS:
-        p = render_caption(txt, key, bool(q))
+    for (s, e, txt, key) in cues:
+        p = render_caption(txt, key)
         plates.append(p)
     ec = end_card(backdrop, logo, NAME if mode == "name" else None)
 
@@ -360,7 +423,7 @@ def build(mode="test"):
             f.paste(card, (0, CARD_Y))
             f = Image.alpha_composite(f.convert("RGBA"), ov).convert("RGB")
             cur = None
-            for i, (s, e, txt, key, q) in enumerate(CARDS):
+            for i, (s, e, txt, key) in enumerate(cues):
                 if s <= t <= e:
                     cur = plates[i]
             if cur is not None:
@@ -369,9 +432,9 @@ def build(mode="test"):
             d = ImageDraw.Draw(f)
             d.rectangle((0, 1900, W - 1, 1907), fill=(58, 50, 34))
             d.rectangle((0, 1900, int(W * t / TOTAL), 1907), fill=CREAM)
-            f.save(f"test_{t}.png")
-        ec.save("test_end.png")
-        print("test frames written")
+            f.save(f"TEST-ONLY_frame_{t}.png")
+        ec.save("TEST-ONLY_end.png")
+        print("test frames written — TEST-ONLY_*.png (مش مخرج إنتاجي)")
         return
 
     vf = f"crop=560:450:104:0,scale=1120:900:flags=lanczos,fps={FPS}"
@@ -405,7 +468,7 @@ def build(mode="test"):
         d.rectangle((0, CARD_Y, W - 1, CARD_Y + 3), fill=GOLD)
         d.rectangle((0, CARD_Y + CARD_H - 4, W - 1, CARD_Y + CARD_H - 1), fill=GOLD)
         t = i / FPS
-        for j, (cs, ce, txt, key, q) in enumerate(CARDS):
+        for j, (cs, ce, txt, key) in enumerate(cues):
             if cs <= t <= ce:
                 p = plates[j]
                 f.paste(p, ((W - p.width) // 2, caption_paste_y(p)), p)
@@ -422,4 +485,5 @@ def build(mode="test"):
     print("done")
 
 if __name__ == "__main__":
-    build(sys.argv[1] if len(sys.argv) > 1 else "test")
+    # الافتراضي إنتاج. المعاينة البصرية بتتطلب صراحة: python3 build_name.py test
+    build(sys.argv[1] if len(sys.argv) > 1 else "prod")
