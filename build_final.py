@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Full «شهر رجب» build: narrator intro + sheikh clip + animated end card."""
-import importlib.util, os, subprocess, sys
+import importlib.util, json, os, subprocess, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 
 def load(path, name):
@@ -206,10 +206,28 @@ def intro_frames(n):
         yield f.convert("RGB")
 
 
+WORD_TIMES_FILE = os.path.join(HERE, "caption_word_times.json")
+
+
+def load_word_times():
+    """توقيت كل كلمة من Groq — إلزامي للكيوات الأطول من ٤ كلمات (G-10 · قرار ٤٠٣/٤٢٤).
+
+    الشكل: {"نص الكيو": [[بداية, نهاية], ...]} لكل كلمة بنفس الترتيب.
+    بيتولّد من تفريغ Groq للصوت (word timestamps) — مفيش تقدير.
+    """
+    if not os.path.exists(WORD_TIMES_FILE):
+        raise SystemExit(
+            f"مفيش {os.path.basename(WORD_TIMES_FILE)} — الكيوات الأطول من ٤ كلمات محتاجة "
+            f"توقيت كلمات من Groq (G-10 · قرار ٤٠٣/٤٢٤). الشكل: "
+            f'{{"نص الكيو": [[بداية, نهاية], ...]}} لكل كلمة.')
+    return json.load(open(WORD_TIMES_FILE, encoding="utf-8"))
+
+
 def main():
     audio = mix_audio()
     logo = b.make_logo(); bd = b.make_backdrop(); ov = b.static_overlay(logo)
-    plates = [b.render_caption(t, k, bool(q)) for (s, e, t, k, q) in b.CARDS]
+    cues = b.split_all(b.CARDS, word_times=load_word_times())   # ValueError لو التوقيت ناقص
+    plates = [b.render_caption(t, k) for (s, e, t, k) in cues]
     ec = b.end_card(intro_base(), logo, b.NAME).convert("RGBA")
     b._base_card = ec
     anim = load("/downloads/end_anim.py", "anim")
@@ -253,10 +271,10 @@ def main():
         d.rectangle((0, b.CARD_Y, W - 1, b.CARD_Y + 3), fill=GOLD)
         d.rectangle((0, b.CARD_Y + b.CARD_H - 4, W - 1, b.CARD_Y + b.CARD_H - 1), fill=GOLD)
         t = i / FPS
-        for j, (cs, ce, txt, key, q) in enumerate(b.CARDS):
+        for j, (cs, ce, txt, key) in enumerate(cues):
             if cs <= t <= ce:
                 p = plates[j]
-                f.paste(p, ((W - p.width) // 2, b.caption_paste_y(p.height)), p)
+                f.paste(p, ((W - p.width) // 2, b.caption_paste_y(p)), p)
                 break
         bar(d, INTRO_DUR + t)
         enc.stdin.write(f.tobytes())
