@@ -36,10 +36,20 @@
     }
   },
   "audio_bench": {
-    "master_chain_seconds": 0.47,
-    "master_lufs": -13.9,
-    "master_true_peak_dbtp": -12.1
+    "master_chain_seconds": 0.91,
+    "master_lufs": -13.8,
+    "master_true_peak_dbtp": -4.5,
+    "limiter_ceiling_dbtp": -1.5,
+    "input": "ar30.mp3 (تلاوة/كلام حقيقي، ٣٠ ث)",
+    "note": "الـtrue peak المقاس بيتبع الإشارة الداخلة مش سقف الليمتر. سقف الليمتر ثابت −١٫٥ dBTP، والماستر بيستهدف −١٫٨."
   },
   "peak_rss_mb": 677,
-  "wall_seconds": 100.6
+  "wall_seconds": 100.6,
+  "audio_bench_sine_control": {
+    "master_chain_seconds": 0.45,
+    "master_lufs": -13.9,
+    "master_true_peak_dbtp": -12.1,
+    "input": "ساين نقي 220Hz، ١٠ ث",
+    "note": "ده تفسير رقم −١٢٫١ اللي كان في النسخة القديمة: ساين نقي على −١٤ LUFS بيطلع TP −١٢ لأن crest factor منخفض. القياس صح، والتسمية كانت مضللة."
+  }
 }

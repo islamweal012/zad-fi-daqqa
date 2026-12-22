@@ -97,6 +97,10 @@ def bench_audio(audio, out_dir):
     tp = re.findall(r"Peak:\s*(-?\d+\.\d+) dBFS", p2.stderr)
     res["master_lufs"] = float(i[-1]) if i else None
     res["master_true_peak_dbtp"] = float(tp[-1]) if tp else None
+    res["limiter_ceiling_dbtp"] = -1.5
+    res["input"] = os.path.basename(audio)
+    res["note"] = ("الـtrue peak المقاس بيتبع الإشارة الداخلة مش سقف الليمتر: ساين نقي على −14 LUFS "
+                   "بيطلع TP حوالي −12، وكلام حقيقي بيطلع أقرب لـ−1.8. السقف الثابت هو limiter_ceiling_dbtp.")
     return res
 
 
