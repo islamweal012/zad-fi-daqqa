@@ -10,6 +10,10 @@ CARD_Y = 380
 CARD_W, CARD_H = 1080, 868
 GOLD = (201, 162, 39)       # #C9A227 — قرار ٣١٨/٣٢١ (ذهبي الهوية الوحيد)
 CREAM = (233, 223, 199)
+# ---- الهوية (قرار ٢٨٣ · ٣١٧ · ٣٢١ · ٢٢٠ · ٢٣٨) — نفس أرقام Library/templates/visual-identity-v2.md §٠ ----
+LOGO_SIZE, LOGO_TOP = 150, 59      # ١٥٠px مركزه y=134 → حده السفلي ٢٠٩
+NAME_CARD_Y = 229                  # logoBottom (٢٠٩) + ٢٠ (قرار ٢٣٦-تعديل · ٣١٧)
+ENDCARD_BG = (0x27, 0x27, 0x27)    # #272727 — خلفية كارت النهاية (قرار ٢٢٠ · ٢٣٨)
 WHITE = (255, 255, 255)
 _HERE = os.path.dirname(os.path.abspath(__file__))
 def _font(name, sys_path):
@@ -182,7 +186,7 @@ def assert_coverage(text, fontpath):
         raise SystemExit("MISSING GLYPH in %r: %s" % (text, [hex(ord(c)) for c in miss]))
 
 # ---------------- assets ----------------
-def make_logo(size=200):
+def make_logo(size=LOGO_SIZE):
     im = Image.open("ref42_1080.png").convert("RGB")
     box = (44, 45, 265, 266)          # 221x221 ring bbox
     logo = im.crop(box).resize((size, size), Image.LANCZOS).convert("RGBA")
@@ -225,7 +229,7 @@ def layout(words, font, maxw, space_w):
 CAP_GOLD = (232, 193, 90)      # #E8C15A — قرار ٣٢٧
 CAP_WHITE = (255, 255, 255)
 CAP_STROKE = 5                 # قرار ٣٢٧: ٤–٥px
-CAP_MAXW = 900
+CAP_MAXW = 1000   # ١٠٠٠ = نفس MAX_W في Video_Automation/textlayer_pil.py — مصدر الرقم: Library/templates/visual-identity-v2.md §٠ (كان ٩٠٠: تعارض الأرقام اللي اتشخص ٢٥ ديسمبر ٢٠٢٦)
 # أرضية المقاس = قرار ٢٩١ (ارتفاع حبر الكابشن ≥ ٥٥px).
 # قياس فعلي بخط Cairo Black + RAQM (٢٢ ديسمبر ٢٠٢٦): ٧٨→٧٥px · ٦٤→٦١px · ٦٠→٥٨px ·
 # ٥٨→٥٦px (آخر مقاس آمن) · ٥٦→٥٤px ❌ · ٤٨→٤٦px ❌. متترجعش لـ٤٨ تاني.
@@ -364,20 +368,20 @@ def static_overlay(logo):
     d = ImageDraw.Draw(ov)
     d.rectangle((0, 0, W - 1, H - 1), outline=GOLD + (255,), width=4)
     d.rectangle((0, CARD_Y, W - 1, CARD_Y + CARD_H - 1), outline=GOLD + (255,), width=3)
-    ov.alpha_composite(logo, (40, 44))
+    # قرار ٢٨٣ · ٣١٧ · ٣٢١: اللوجو ١٥٠px في نص العرض، مركزه y=134 — مش ٢٠٠px في الركن (40,44)
+    ov.alpha_composite(logo, ((W - logo.width) // 2, LOGO_TOP))
     t = text_box(TITLE, 56, pad=26)
-    ov.alpha_composite(t, ((W - t.width) // 2, 232))
+    ov.alpha_composite(t, ((W - t.width) // 2, NAME_CARD_Y))   # ٢٢٩ = حافة اللوجو ٢٠٩ + ٢٠
     return ov
 
 NAME = "المهندس أمجد سمير"
 
-def end_card(backdrop, logo, name=None):
-    im = backdrop.copy()
-    im = Image.eval(im, lambda v: int(v * 0.85))
+def end_card(name=None):
+    # قرار ٢٢٠ عنصر ٥ · ٢٣٨: كارت النهاية **بدون لوجو**، وخلفيته داكنة محايدة #272727
+    # (مش فريم الفيديو المغبّش، ومش لوجو ٣٠٠px). المواصفة: Library/endcard-spec.md.
+    im = Image.new("RGB", (W, H), ENDCARD_BG)
     d = ImageDraw.Draw(im)
     d.rectangle((0, 0, W - 1, H - 1), outline=GOLD, width=4)
-    big = logo.resize((300, 300), Image.LANCZOS)
-    im.paste(big, ((W - 300) // 2, 430), big)
     for yy in (830, 1330):
         d.rectangle((180, yy, W - 180, yy + 2), fill=GOLD)
     t1 = text_box("تابعنا ليصلك ذكر كل يوم", 64)
@@ -418,7 +422,7 @@ def build(mode="prod", word_times=None, allow_estimated=False):
     for (s, e, txt, key) in cues:
         p = render_caption(txt, key)
         plates.append(p)
-    ec = end_card(backdrop, logo, NAME if mode == "name" else None)
+    ec = end_card(NAME if mode == "name" else None)
 
     if mode == "test":
         for t in (1.0, 20.0, 39.0, 52.5):
