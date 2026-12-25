@@ -256,14 +256,14 @@ def cap_font_path():
 
 
 
-# ---- موضع الكابشن: قرار اسلام ٢٢ ديسمبر ٢٠٢٦ — الحبر كله جوه ٧٠–٧٥٪ من ١٩٢٠ ----
-CAP_BAND_TOP, CAP_BAND_BOTTOM = 1344, 1440     # ٧٠٪ → ٧٥٪ من ١٩٢٠ (نطاق الحبر ٩٦px · المركز ١٣٩٢)
-CAP_BAND_CENTER = (CAP_BAND_TOP + CAP_BAND_BOTTOM) // 2   # ١٣٩٢
+# ---- موضع الكابشن: قرار اسلام ٢٥ ديسمبر ٢٠٢٦ — الحبر كله جوه ١٣٤٤–١٤٧٤ (١٣٠px) ----
+CAP_BAND_TOP, CAP_BAND_BOTTOM = 1344, 1474     # ١٣٠px (قرار ٢٥ ديسمبر ٢٠٢٦ — كان ١٣٤٤–١٤٤٠ = ٩٦px وملغي) · المركز ١٤٠٩
+CAP_BAND_CENTER = (CAP_BAND_TOP + CAP_BAND_BOTTOM) // 2   # ١٤٠٩
 CAP_PAD_Y = 24                                  # نفس pady في render_caption
-CAP_BAND_H = CAP_BAND_BOTTOM - CAP_BAND_TOP     # ٩٦px — ارتفاع الحبر المسموح
+CAP_BAND_H = CAP_BAND_BOTTOM - CAP_BAND_TOP     # ١٣٠px — ارتفاع الحبر المسموح
 
 def caption_paste_y(img):
-    """y اللي يخلي حبر الكابشن جوه ١٣٤٤–١٤٤٠ ومركزه على ١٣٩٢.
+    """y اللي يخلي حبر الكابشن جوه ١٣٤٤–١٤٧٤ ومركزه على ١٤٠٩.
     بيقيس الـbbox الفعلي للصورة (مش الحشو) عشان المركز يطلع مضبوط."""
     bb = img.getbbox() or (0, 0, img.width, img.height)
     ink_top_in, ink_bottom_in = bb[1], bb[3]
@@ -275,13 +275,13 @@ def caption_paste_y(img):
         elif y + ink_bottom_in > CAP_BAND_BOTTOM:
             y = CAP_BAND_BOTTOM - ink_bottom_in
     else:
-        print(f"[تحذير] حبر الكابشن {ink_h}px أطول من نطاق {CAP_BAND_H}px (٧٠–٧٥٪) — اتوسّط على {CAP_BAND_CENTER}")
+        print(f"[تحذير] حبر الكابشن {ink_h}px أطول من نطاق {CAP_BAND_H}px (١٣٤٤–١٤٧٤) — اتوسّط على {CAP_BAND_CENTER}")
     return y
 
 
 def _caption_render(text, key):
     """يرجّع (الصورة، المقاس، ارتفاع الحبر). بيرفض لو الكيو محتاج أصغر من ٥٨px.
-    كابشن الكلام (قرار ٣٢٧/٢٩١): كيوب واحد = سطر واحد، حبره جوه ٩٦px.
+    كابشن الكلام (قرار ٣٢٧/٢٩١): كيوب واحد = سطر واحد، حبره جوه ١٣٠px.
     كروت الآية مش هنا — قرار ٤٠٩ بيحصرها في قالب T3-AYAH."""
     if "،" in text:                      # بند النص ١١: مفيش فاصلة في الكابشن
         print(f"[نص ١١] شلت الفاصلة «،» من الكابشن: «{text}»")
