@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "id": "studio-presets",
-  "status": "مسودة للمراجعة — مش متكومتة ومش في main",
+  "status": "متكومت في main — وصف «مسودة مش متكومتة» كان غلط واتشال ٢٥ ديسمبر ٢٠٢٦",
   "updated": "2026-12-22",
   "channel": "زاد في دقيقة",
   "source_of_truth": [
