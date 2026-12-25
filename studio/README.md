@@ -9,7 +9,7 @@
 | `motion_kit.json` | الكابشن (PIL+RAQM، ٧٠–٧٥٪) · الهوية العلوية · كروت الحديث · كروت النهاية · المؤثرات |
 | `audio_rack.json` | الماستر −١٤ LUFS / **هدف −١٫٨ dBTP** (سقف البوابة −١٫٥ — قرار ٣٤٦ · ٣٠٥) · الطبقات · النشيد −٣٨ LUFS · جدول SFX · T3 |
 | `guardrails.json` | ١٨ قاعدة قطعية + الفحص الآلي لكل واحدة |
-| `build.py` | حلقة واحدة بأمر واحد: manifest → كابشن → تجميع → صوت → قياس |
+| `build.py` | **إشارة بس (pointer)** — البناء الموحّد بقى في `CCI/studio/build.py`، والملف ده بيطبع التحويل ويرجع ٧٨ |
 | `lab/bench.py` | باسلاين المعمل: زمن الرندر والتلوين والرام والمستوى الصوتي |
 | `lab/baseline.json` | أرقام السيرفر الحالية كخط أساس للمقارنة |
 | `luts/make_luts.py` | يولّد `zad-night-warm.cube` و`zad-day-natural.cube` (بتاعتنا) |
@@ -17,12 +17,17 @@
 ## التشغيل
 
 ```bash
-python3 studio/build.py --manifest episodes/<slug>/manifest.json --out out/<slug>
 python3 studio/lab/bench.py --clip clip10.mp4 --audio speech10.wav --out studio/lab/baseline.json
 python3 studio/luts/make_luts.py
 ```
 
-`build.py` بيوقف قبل أي رندر لو أي قاعدة في `guardrails.json` اتنقضت، وبيعمل `build_report.json` فيه القياسات وحصيلة البوابات.
+**البناء الموحّد بقى في CCI:** `CCI/studio/build.py` (جنب `Library/` و`qa/`). الأمر هناك:
+
+```bash
+python3 studio/build.py --manifest episodes/<slug>/manifest.json --out out/<slug>
+```
+
+`zad/studio/build.py` بقى **إشارة بس**: بيطبع رسالة التحويل ويرجع كود **٧٨ (EX_CONFIG)** — عشان أي سكربت أو cron لسه بينده عليه يبان إنه فشل، مش نجاح كاذب. و`guardrails.json` و`build_report.json` بقوا جزء من الباني في CCI.
 
 ## المتطلبات
 Python 3 + Pillow (RAQM) + ffmpeg. مفيش حزم تانية، ومفيش أي أداة مدفوعة.
