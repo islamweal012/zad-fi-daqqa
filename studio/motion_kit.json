@@ -83,7 +83,8 @@
     "background": {
       "fill": "#191510",
       "border": "#C9A227 3px",
-      "radius_px": 28,
+      "radius_px": 26,
+      "radius_note": "٢٦px = قيمة CCI المقيسة (episodes/ajr-sana/manifest.json → hadith.card.radius). الرقم ٢٨ القديم اتوحّد ٢٦ ديسمبر ٢٠٢٦ (قرار ٥١٨).",
       "shadow": "ظل ناعم ١٢px"
     },
     "backdrop_blur": {
