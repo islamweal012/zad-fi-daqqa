@@ -1,6 +1,7 @@
 {
   "schema_version": "1.0",
   "id": "studio-motion-kit",
+  "governed_by": "CCI — Library/templates/visual-identity-v2.md + Library/endcard-spec.md + Library/endcard.json (قرارات ٢٨٣ · ٣١٧ · ٣٢١ · ٣٢٧ · ٢٢٠ · ٢٣٨ · ٤٢٠). أي رقم هنا يخالف CCI = باج في الملف ده، مش نسخة تانية (توحيد ٢٦ ديسمبر ٢٠٢٦).",
   "status": "متكومت في main — وصف «مسودة مش متكومتة» كان غلط واتشال ٢٥ ديسمبر ٢٠٢٦",
   "updated": "2026-12-22",
   "engine": {
@@ -67,19 +68,20 @@
       "position": "أعلى المنتصف، y=134 (الحافة السفلية ٢٠٩) — قرار ٢٨٣/٣٢١"
     },
     "sheikh_name_card": {
-      "size_px": 36,
-      "position": "تحت اللوجو مباشرة بفاصل ١٢px، في نص الفريم",
+      "size_px": "416×80",
+      "position": "y=229 (حافة اللوجو ٢٠٩ + ٢٠px = logoBottom + 20)، في نص الفريم",
       "only_for": [
         "T1-SHEIKH"
       ],
-      "basis": "٣٦px = المقاس المستخدم فعلاً في كارت النهاية في build_name.py (KUFI 36 على ١٠٨٠)؛ الـ٢٠px القديم كان صغير ومش مقروء",
-      "stroke": "2px أسود ٧٠٪ عشان يبان على أي خلفية"
+      "basis": "قرار ٢٣٦ وتعديله ٣١٧: ٤١٦×٨٠ عند y=229 بخط Scheherazade New ٧٢. الرقمان ٣٦px و١٢px القديمان ملغيان لأنهما مخالفان لـCCI (توحيد ٢٦ ديسمبر ٢٠٢٦).",
+      "stroke": "2px أسود ٧٠٪ عشان يبان على أي خلفية",
+      "font": "Scheherazade New 72"
     },
     "overlap_rule": "صفر تراكب بين اللوجو/بطاقة الاسم والكابشن — الفحص آلي: أي تداخل في الماسك = BLOCK"
   },
   "hadith_cards": {
     "background": {
-      "fill": "rgba(10,18,32,0.82)",
+      "fill": "#191510",
       "border": "#C9A227 3px",
       "radius_px": 28,
       "shadow": "ظل ناعم ١٢px"
@@ -91,16 +93,28 @@
     },
     "text": {
       "script": "فصحى بتشكيل كامل",
-      "font": "fonts/NotoNaskhArabic-Bold.ttf",
+      "font": "fonts/ScheherazadeNew-Regular.ttf",
       "color": "#E9DFC7",
-      "line_height_factor": 1.16
+      "line_height_factor": 1.16,
+      "font_px": 56
     },
     "takhrij": {
       "format": "«رواه مسلم» / «رواه البخاري» — بالاسم بس",
       "banned": "رقم الحديث في أي مكان (شاشة، كابشن، صوت)",
       "check": "regex على أي رقم عربي/لاتيني جوه سطر التخريج = BLOCK"
     },
-    "count_max_per_video": 2
+    "count_max_per_video": 2,
+    "rect": [
+      64,
+      1061,
+      953,
+      780
+    ],
+    "measured_from": "الفريم المعتمد ٧٣٫٨ث — episodes/ajr-sana/manifest.json → hadith.card (CCI). الأرقام القديمة (ارتفاع ٣٥٠ · ١٠٧٤–١٤٢٤) ملغية.",
+    "banned_fonts": [
+      "Amiri",
+      "NotoNaskhArabic — ملغي لكارت الحديث بعد قرار ١٠٤ (Scheherazade New هو المعتمد)"
+    ]
   },
   "glass_chat": {
     "usage": "T3-AYAH فقط",
@@ -123,7 +137,6 @@
     "no_loop_back": true,
     "no_caption_ink": true,
     "content": [
-      "اللوجو",
       "اسم القناة",
       "«ليصلك زاد جديد كل يوم»",
       "السؤال",
@@ -152,7 +165,8 @@
       }
     },
     "why_no_transform_youtube": "التحوّل لـ«تم الاشتراك» بيوهم المشاهد إنه مشترك بالفعل — النسخة الثابتة بتسأله تاني",
-    "duration_tolerance": 0.2
+    "duration_tolerance": 0.2,
+    "no_logo": "قرار ٢٢٠ · ٢٣٨ — مفيش لوجو على كارت النهاية (كان «اللوجو» في القائمة، واتشال ٢٦ ديسمبر ٢٠٢٦)"
   },
   "effects_allowed": [
     {
